@@ -30,7 +30,7 @@ The angle bisector's middle point is its vertex. `Excenter(A, B, C)` returns the
 
 Point coordinates accept names, numbers, `+`, `-`, `*`, `/`, `**` (or `^`) and `sqrt(...)`; multiplication must be explicit. `x` and `y` are reserved for the plane. Coordinate symbols are treated as real.
 
-**Compact** expresses constructions using their immediate input point coordinates, such as `x_A` and `y_A`. **Expanded** substitutes the coordinates from earlier definitions and expands the algebra. Line intersections are shown expanded in both modes. Use the horizontal scrollbar for long results. Degenerate configurations are rejected when detectable; otherwise displayed conditions are assumptions.
+**Compact** expresses constructions using their immediate input point coordinates, such as `x_A` and `y_A`. **Expanded** substitutes the coordinates from earlier definitions and expands the algebra. Compact mode uses point coordinates (x_A, y_A), line coefficients (a_L, b_L, c_L), and circle centers and radii (x_K, y_K, r_K) for prior objects, without expanding earlier definitions. It assumes referenced objects satisfy the displayed conditions; use expanded mode to check known degeneracies. Use the horizontal scrollbar for long results. Degenerate configurations are rejected when detectable; otherwise displayed conditions are assumptions.
 
 Run the checks with `python -m unittest discover -s tests`.
 
@@ -44,7 +44,7 @@ Run the checks with `python -m unittest discover -s tests`.
 
 `Intersect(K, J)` displays both intersections of two circles; append `, 1` or `, 2` to select a point. `SecondIntersect(K, J, P)` finds the other intersection given a point P on both circles. At tangency it returns P.
 
-`Tangent(P, K)` gives the tangents from point P to circle K. `Tangent(K, J, "internal")` and `Tangent(K, J, "external")` give the common tangents of two circles. Append `, 1` or `, 2` to select an individual line for use in later constructions. Ordering is algebraic and can change with inputs; do not assume a fixed geometric side. A repeated pair represents one tangent. Known impossible or non-unique configurations produce an error; symbolic results assume the stated real and non-degenerate conditions. Intersections and tangents are expanded in both display modes.
+`Tangent(P, K)` gives the tangents from point P to circle K. `Tangent(K, J, "internal")` and `Tangent(K, J, "external")` give the common tangents of two circles. Append `, 1` or `, 2` to select an individual line for use in later constructions. Ordering is algebraic and can change with inputs; do not assume a fixed geometric side. A repeated pair represents one tangent. Known impossible or non-unique configurations produce an error; symbolic results assume the stated real and non-degenerate conditions. Compact intersections and tangents use the named input objects; expanded mode substitutes earlier definitions.
 
 ### Additional circle commands and predicates
 

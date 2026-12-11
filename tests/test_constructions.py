@@ -123,3 +123,14 @@ class PredicateAndCircleTests(unittest.TestCase):
         self.assertEqual(result[-1].expanded, (-1,0))
         self.assertEqual(build('O=(0,0)\nK=Circle(O,2)')[-1].kind, 'circle')
         with self.assertRaises(ValueError): build('O=(0,0)\nK=Circle(O,-2)')
+
+class CompactEvaluationTests(unittest.TestCase):
+    def test_chained_compact_keeps_named_objects(self):
+        entries = build('A=(0,0)\nB=(4,0)\nC=(0,3)\nD=Midpoint(A,B)\nL=Line(D,C)\nK=Circle(A,B,C)\nP=Intersect(L,K,1)', compact=True)
+        self.assertEqual(entries[3].name, 'D')
+        self.assertIn('x_D', str(entries[4].compact))
+        intersection = str(entries[-1].compact)
+        self.assertIn('a_L', intersection)
+        self.assertIn('r_K', intersection)
+        self.assertNotIn('x_D', intersection)
+        self.assertEqual(build('A=(0,0)\nB=(4,0)\nD=Midpoint(A,B)')[-1].expanded, (2,0))

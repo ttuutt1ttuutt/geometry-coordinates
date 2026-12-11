@@ -79,7 +79,7 @@ class App(tk.Tk):
 
     def calculate(self):
         try:
-            objects = build(self.input.get('1.0', 'end'))
+            objects = build(self.input.get('1.0', 'end'), compact=self.mode.get() == 'compact')
             compact = self.mode.get() == 'compact'
             images = [ImageTk.PhotoImage(render_math(result_latex(obj, compact)), master=self) for obj in objects]
             self.output.delete('1.0', 'end')
@@ -92,7 +92,7 @@ class App(tk.Tk):
                     self.output.insert('end', 'Condition: ' + obj.note + '\n')
                 self.output.insert('end', '\n')
             if compact:
-                self.output.insert('end', 'Compact expressions use the coordinates of the named input points (for example, x_A and y_A).\n')
+                self.output.insert('end', 'Compact results use x_A, y_A for point A; a_L x + b_L y + c_L = 0 for line L; and center (x_K, y_K), radius r_K for circle K. Conditions are assumed.\n')
         except (ValueError, TypeError) as exc:
             messagebox.showerror('Cannot calculate', str(exc), parent=self)
 

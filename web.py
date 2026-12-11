@@ -50,7 +50,7 @@ def page(source, mode, results=None, error=''):
             cards.append(f'<article><div class="definition">{escape(obj.definition)}</div><div class="math"><img alt="{escape(s.sstr(obj.compact if mode == "compact" else obj.expanded), quote=True)}" src="data:image/png;base64,{encoded}"></div>{note}</article>')
         result_html = ''.join(cards) if cards else '<p>Add a definition to see its result.</p>'
         if mode == 'compact':
-            result_html += '<p class="hint">Compact results use coordinates of their immediate input points, such as x_A and y_A. Intersections are expanded in both views.</p>'
+            result_html += '<p class="hint">Compact results use immediate input components: x_A, y_A for point A; a_L x + b_L y + c_L = 0 for line L; and center (x_K, y_K), radius r_K for circle K. Conditions on referenced objects are assumed.</p>'
     guide = [
         ('Line(A, B)', 'The line through points A and B.'),
         ('Midpoint(A, B)', 'The midpoint of segment AB.'),
@@ -102,7 +102,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != '/':
             self.send_error(404)
             return
-        self.send_page(page(EXAMPLE, 'compact', build(EXAMPLE)))
+        self.send_page(page(EXAMPLE, 'compact', build(EXAMPLE, compact=True)))
 
     def do_POST(self):
         if self.path != '/':
@@ -118,7 +118,7 @@ class Handler(BaseHTTPRequestHandler):
             mode = data.get('mode', ['compact'])[0]
             if mode not in ('compact', 'expanded'):
                 raise ValueError('Choose compact or expanded.')
-            self.send_page(page(source, mode, build(source)))
+            self.send_page(page(source, mode, build(source, compact=(mode == 'compact'))))
         except (ValueError, TypeError, UnicodeError) as exc:
             self.send_page(page(locals().get('source', ''), locals().get('mode', 'compact'), error=str(exc)), 400)
 

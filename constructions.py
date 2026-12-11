@@ -1,6 +1,6 @@
 """Parse and evaluate an ordered list of named geometry constructions."""
 import ast
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import sympy as s
 from geometry import BASE, construct, evaluate, parse_coordinate, line, x, y
 from workspace import Workspace, Object
@@ -126,11 +126,36 @@ def _selection(args, position):
     return args[position].value-1
 
 
-def build(source):
+def _reference(obj):
+    """Represent an earlier construction by named geometric components."""
+    name = obj.name
+    if obj.kind == 'point':
+        values = tuple(s.Symbol(f'{axis}_{name}', real=True) for axis in ('x', 'y'))
+    elif obj.kind == 'line':
+        a, b, c = (s.Symbol(f'{axis}_{name}', real=True) for axis in ('a', 'b', 'c'))
+        values = (a*x+b*y+c,)
+    elif obj.kind == 'circle':
+        cx, cy = (s.Symbol(f'{axis}_{name}', real=True) for axis in ('x', 'y'))
+        radius = s.Symbol(f'r_{name}', positive=True)
+        values = ((x-cx)**2+(y-cy)**2-radius**2,)
+    else:
+        return obj
+    return Entry(name, obj.kind, values, obj.compact, obj.definition, obj.note)
+
+
+def build(source, compact=False):
     objects = {}
+    output = []
+    previous = None
     for number, raw in enumerate(source.splitlines(), 1):
         if not raw.strip() or raw.lstrip().startswith('#'):
             continue
+        if previous is not None:
+            obj = objects[previous]
+            output.append(replace(obj, note=obj.note.replace('Intersection coordinates are expanded in both views.', '').replace('Intersection coordinates are expanded in both views', '').replace('Expanded in both views.', '').replace('tangent results are expanded in both views.', 'results use named input objects.')) if compact else obj)
+            if compact:
+                objects[previous] = _reference(obj)
+            previous = None
         try:
             statement = ast.parse(raw.strip(), mode='exec').body
             if len(statement) != 1 or not isinstance(statement[0], ast.Assign):
@@ -141,6 +166,7 @@ def build(source):
             name = assignment.targets[0].id
             if name in objects or name in ('x', 'y'):
                 raise ValueError('Object names must be unique; x and y are reserved.')
+            previous = name
             expr = assignment.value
             if isinstance(expr, ast.Tuple) and len(expr.elts) == 2:
                 values = tuple(parse_coordinate(ast.unparse(e)) for e in expr.elts)
@@ -343,11 +369,14 @@ def build(source):
                 result, _ = evaluate(kind, [s.sstr(v) for v in coords], True)
                 generic = construct(kind)
                 symbols = [s.Symbol(f'{axis}_{n}', real=True) for n in names for axis in ('x','y')]
-                compact = tuple(v.subs(dict(zip(BASE, symbols)), simultaneous=True) for v in generic.expressions)
-                obj = Entry(name, 'line' if result.equation and function not in ('Circumcircle', 'Circle') else ('circle' if result.equation else 'point'), tuple(result.expressions), compact, raw.strip(), result.note)
+                compact_exprs = tuple(v.subs(dict(zip(BASE, symbols)), simultaneous=True) for v in generic.expressions)
+                obj = Entry(name, 'line' if result.equation and function not in ('Circumcircle', 'Circle') else ('circle' if result.equation else 'point'), tuple(result.expressions), compact_exprs, raw.strip(), result.note)
             else:
                 raise ValueError('Use a coordinate pair or a supported construction.')
             objects[name] = obj
         except (ValueError, SyntaxError, TypeError) as exc:
             raise ValueError(f'Line {number}: {exc}') from exc
-    return list(objects.values())
+    if previous is not None:
+        obj = objects[previous]
+        output.append(replace(obj, note=obj.note.replace('Intersection coordinates are expanded in both views.', '').replace('Expanded in both views.', '').replace('tangent results are expanded in both views.', 'results use named input objects.')) if compact else obj)
+    return output
