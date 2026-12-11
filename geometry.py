@@ -82,6 +82,9 @@ def construct(kind):
         if kind == 'Orthocenter':
             return Result(kind, [AX+BX+CX-2*u, AY+BY+CY-2*v], note)
         return Result(kind, [(x-u)**2+(y-v)**2-((AX-u)**2+(AY-v)**2)], note, True)
+    if kind == 'Excenter':
+        wa, wb, wc = distance(b,c), distance(a,c), distance(a,b)
+        return Result(kind, [(wa*AX-wb*BX-wc*CX)/(wa-wb-wc), (wa*AY-wb*BY-wc*CY)/(wa-wb-wc)], 'Requires a non-degenerate triangle; the first point selects the opposite excircle.')
     if kind == 'Incenter':
         wa, wb, wc = distance(b,c), distance(a,c), distance(a,b)
         return Result(kind, [(wa*AX+wb*BX+wc*CX)/(wa+wb+wc), (wa*AY+wb*BY+wc*CY)/(wa+wb+wc)], 'Requires a non-degenerate triangle.')
@@ -104,7 +107,7 @@ def evaluate(kind, coordinates, expanded=False):
     determinant = s.simplify((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))
     if kind in ('Line through A and B', 'Perpendicular bisector of AB') and same_ab:
         raise ValueError('A and B must be distinct for this construction.')
-    if kind in ('Circumcenter', 'Circumcircle', 'Orthocenter', 'Incenter', 'Internal angle bisector at A', 'External angle bisector at A') and determinant == 0:
+    if kind in ('Circumcenter', 'Circumcircle', 'Orthocenter', 'Incenter', 'Excenter', 'Internal angle bisector at A', 'External angle bisector at A') and determinant == 0:
         raise ValueError('A, B and C must be non-collinear for this construction.')
     result = construct(kind)
     if expanded:

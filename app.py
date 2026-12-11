@@ -11,8 +11,8 @@ EXAMPLE = '''A = (0, 0)
 B = (4, 0)
 C = (0, 3)
 D = Incenter(A, B, C)
-E = InternalAngleBisector(B, D, C)
-F = Circumcircle(A, B, C)'''
+E = AngleBisector(B, D, C)
+F = Circle(A, B, C)'''
 
 
 def render_math(latex):
@@ -25,6 +25,12 @@ def render_math(latex):
 def result_latex(obj, compact):
     exprs = obj.compact if compact else obj.expanded
     label = s.latex(s.Symbol(obj.name))
+    if obj.kind == 'predicate':
+        return label + r':\quad ' + s.latex(exprs[0])
+    if obj.kind == 'lines':
+        return label + r':\quad ' + r'\qquad '.join(s.latex(v) + ' = 0' for v in exprs)
+    if obj.kind == 'points':
+        return label + r' = \left\{' + ', '.join(r'\left(' + ', '.join(s.latex(v) for v in point) + r'\right)' for point in exprs) + r'\right\}'
     if obj.kind == 'point':
         return label + r' = \left(' + ', '.join(s.latex(e) for e in exprs) + r'\right)'
     return label + r':\quad ' + s.latex(exprs[0]) + ' = 0'
@@ -43,7 +49,7 @@ class App(tk.Tk):
         self.input = tk.Text(root, height=9, font=('TkFixedFont', 11), undo=True, wrap='none')
         self.input.pack(fill='x')
         self.input.insert('1.0', EXAMPLE)
-        ttk.Label(root, text='Angle bisectors: InternalAngleBisector(P, Q, R) has vertex Q.').pack(anchor='w', pady=5)
+        ttk.Label(root, text='Angle bisectors: AngularBisector(P, Q, R) has vertex Q.').pack(anchor='w', pady=5)
         controls = ttk.Frame(root)
         controls.pack(fill='x', pady=4)
         ttk.Button(controls, text='Calculate', command=self.calculate).pack(side='left')
@@ -67,7 +73,7 @@ class App(tk.Tk):
         lines = ['Points: A = (expression, expression)', '', 'Constructions:']
         for name, (_, count) in FUNCTIONS.items():
             lines.append(name + '(' + ', '.join('PQR'[:count]) + ')')
-        lines.append('Intersection(L, M)  (two lines)')
+        lines.append('Intersect(L, M)  (two lines)')
         lines.extend(['', 'Angle bisectors have their vertex at the middle point.', 'Coordinates support numbers, names, +, -, *, /, **, ^ and sqrt(...).', 'x and y are reserved. Objects must be defined before use.'])
         messagebox.showinfo('Construction reference', '\n'.join(lines), parent=self)
 
@@ -86,7 +92,7 @@ class App(tk.Tk):
                     self.output.insert('end', 'Condition: ' + obj.note + '\n')
                 self.output.insert('end', '\n')
             if compact:
-                self.output.insert('end', 'Compact expressions use the coordinates of the named input points (for example, Aₓ and Aᵧ).\n')
+                self.output.insert('end', 'Compact expressions use the coordinates of the named input points (for example, x_A and y_A).\n')
         except (ValueError, TypeError) as exc:
             messagebox.showerror('Cannot calculate', str(exc), parent=self)
 
