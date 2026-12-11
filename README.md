@@ -1,22 +1,35 @@
 # Symbolic Geometry
 
-A small desktop application for analytic geometry with numerical or symbolic point coordinates. It uses Python, Tkinter, SymPy and Matplotlib to render LaTeX-style mathematics; no separate TeX installation is needed.
+A local browser application for analytic geometry with numerical or symbolic coordinates. Python, SymPy and Matplotlib render LaTeX-style mathematics without a separate TeX installation.
 
 ## Run
 
-Install Python 3.10 or newer, including Tkinter (on Debian/Ubuntu this may be provided by `python3-tk`), then:
+Install Python 3.10 or newer, then:
 
 ```sh
 python -m pip install -r requirements.txt
-python app.py
+python web.py
 ```
 
-A graphical desktop is required. Enter the coordinates of A, B and C and choose a construction. Expressions support names, numbers, `+`, `-`, `*`, `/`, `**` (or `^`) and `sqrt(...)`; multiplication must be explicit. `x` and `y` are reserved for the plane. All coordinate symbols are treated as real.
+Open http://127.0.0.1:8000 in your browser. Press Ctrl+C in the terminal to stop the server. The server listens only on your own machine.
 
-**Compact** expresses results using point-coordinate names such as `A_x`, and lists their definitions. **Expanded** substitutes the entered expressions and expands the resulting algebra. The expressions are mathematically equivalent; expanded equations can be long, so use the horizontal scrollbar to see the full result. Angle bisectors distinguish internal and external lines. Degenerate configurations are rejected when they can be detected; otherwise the displayed conditions are assumptions.
+## Define constructions
+
+Enter one definition per line, in construction order. Each object name must be unique and references must appear earlier:
+
+```text
+A = (0, 0)
+B = (4, 0)
+C = (0, 3)
+D = Incenter(A, B, C)
+E = InternalAngleBisector(B, D, C)
+F = Circumcircle(A, B, C)
+```
+
+The angle bisector's middle point is its vertex. Available constructions are `Line`, `Midpoint`, `PerpendicularBisector` (two points), `Circumcircle`, `Circumcenter`, `Centroid`, `Orthocenter`, `Incenter`, `InternalAngleBisector` and `ExternalAngleBisector` (three points). `Intersection(L, M)` accepts two previously defined lines. Inputs are recalculated in order when Calculate is pressed; there is no automatic saving between sessions.
+
+Point coordinates accept names, numbers, `+`, `-`, `*`, `/`, `**` (or `^`) and `sqrt(...)`; multiplication must be explicit. `x` and `y` are reserved for the plane. Coordinate symbols are treated as real.
+
+**Compact** expresses constructions using their immediate input point coordinates, such as `A_x` and `A_y`. **Expanded** substitutes the coordinates from earlier definitions and expands the algebra. Line intersections are shown expanded in both modes. Use the horizontal scrollbar for long results. Degenerate configurations are rejected when detectable; otherwise displayed conditions are assumptions.
 
 Run the checks with `python -m unittest discover -s tests`.
-
-## Chained constructions
-
-Choose **Named objects and chained constructions** to save the current construction under a name. Saved objects are snapshots: changing the input fields later does not change them. Select a saved point and use it as A, B, or C for another construction. Save two line constructions and use **Save intersection** to create another point. Circles can be saved and listed, but cannot yet be used as inputs. Objects are kept only for the current session. For symbolic line intersections, the result assumes the lines are not parallel; known parallel or coincident lines are rejected.
