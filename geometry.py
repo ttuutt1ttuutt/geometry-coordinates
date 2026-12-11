@@ -24,8 +24,9 @@ def parse_coordinate(text):
                     ast.Mult: lambda: left * right, ast.Div: lambda: left / right,
                     ast.Pow: lambda: left ** right}[type(node.op)]()
         if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
-                and node.func.id == 'sqrt' and len(node.args) == 1 and not node.keywords):
-            return s.sqrt(visit(node.args[0]))
+                and node.func.id in ('sqrt', 'Abs') and len(node.args) == 1 and not node.keywords):
+            value = visit(node.args[0])
+            return s.sqrt(value) if node.func.id == 'sqrt' else s.Abs(value)
         raise ValueError('Use numbers, variable names, +, -, *, /, ** and sqrt(...). x and y are reserved.')
     try:
         result = visit(ast.parse(text.strip().replace('^', '**'), mode='eval').body)
